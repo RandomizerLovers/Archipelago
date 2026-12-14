@@ -112,11 +112,11 @@ class SolarJetmanWorld(World):
         The star map only moves forward: whatever a planet needs to launch
         its mothership (that planet's golden warpship piece plus its fuel
         cells) must be findable on that planet, because there is no coming
-        back. Likewise the Planet 2 special warp and a Warp Piece for its
-        middle section must sit at or before planet 2, and one Warp Piece
-        belongs inside the section to ferry its loot back out -- the Archipelago
-        equivalent of sj-rando's `planet2_guarantees`, extended to the global
-        shuffle.
+        back. Planet 2's hidden middle section is optional bonus content, so
+        none of these pins may land in it, and the special warp that opens it
+        sits at or before planet 2. With the Progression Logic option, the
+        route anchors go on as well: a Shield on Planet 1, the Star Chart and
+        Booster on Planet 2's surface.
         """
         empty: Dict[str, List[SolarJetmanLocation]] = {}
         for name, data in location_table.items():
@@ -139,23 +139,18 @@ class SolarJetmanWorld(World):
                 else:
                     raise RuntimeError(f"no {item_name} left in the item pool")
 
-        # Middle-section slots count as planet 2 slots for the planet's own needs.
-        planet_regions = {planet: [f"Planet {planet}"] for planet in range(1, 14)}
-        planet_regions[2].append("Planet 2 Middle Section")
+        for planet in range(1, 14):
+            place("Golden Warpship Part", take(1, f"Planet {planet}"))
+            place("Fuel", take(PLANET_FUEL_CELLS[planet], f"Planet {planet}"))
 
-        # Pin the middle section's own items first so the planet 2 pins below
-        # can never consume all five of its slots. The middle section's
-        # entrance wants a Warp Piece in inventory, and planet 1 is the only
-        # planet guaranteed to be visited before planet 2; a second piece
-        # inside the section covers the return trip. The special warp can
-        # never sit behind the section it opens.
-        place("Warp Piece", take(1, "Planet 2 Middle Section"))
-        place("Warp Piece", take(1, "Planet 1"))
+        # The special warp can never sit behind the section it opens (both
+        # regions above are planet-2 surface slots, never middle-section ones).
         place("Planet 2 Special Warp", take(1, "Planet 1", "Planet 2"))
 
-        for planet in range(1, 14):
-            place("Golden Warpship Part", take(1, *planet_regions[planet]))
-            place("Fuel", take(PLANET_FUEL_CELLS[planet], *planet_regions[planet]))
+        if self.options.progression_logic:
+            place("Shield", take(1, "Planet 1"))
+            place("Star Chart", take(1, "Planet 2"))
+            place("Booster", take(1, "Planet 2"))
 
     def set_rules(self) -> None:
         set_rules(self)

@@ -41,8 +41,6 @@ class TestSolarJetman(WorldTestBase):
         """The one-way route only works if each planet keeps what it needs."""
         for planet in range(1, 14):
             names = list(location_name_groups[f"Planet {planet}"])
-            if planet == 2:
-                names += location_name_groups["Planet 2 Middle Section"]
             items = [self.multiworld.get_location(name, self.player).item for name in names]
             parts = sum(1 for item in items if item and item.name == "Golden Warpship Part")
             cells = sum(1 for item in items if item and item.name == "Fuel")
@@ -55,15 +53,6 @@ class TestSolarJetman(WorldTestBase):
         self.assertNotIn(special.name, location_name_groups["Planet 2 Middle Section"],
                          "the special warp cannot sit behind the section it opens")
         self.assertTrue(special.name.startswith(("Planet 1 Item", "Planet 2 Item")))
-
-        warp_pieces = [self.multiworld.get_location(name, self.player).item
-                       for name in location_name_groups["Planet 2 Middle Section"]]
-        self.assertTrue(any(item and item.name == "Warp Piece" for item in warp_pieces),
-                        "the middle section needs its own warp piece to ferry loot out")
-        first_planet_items = [self.multiworld.get_location(name, self.player).item
-                              for name in location_name_groups["Planet 1"]]
-        self.assertTrue(any(item and item.name == "Warp Piece" for item in first_planet_items),
-                        "the middle section entrance wants a warp piece by planet 2")
 
     def collect_planet_clear(self, state: CollectionState, planet: int,
                              part: bool = True, fuel: bool = True) -> None:
@@ -130,7 +119,9 @@ class TestSolarJetman(WorldTestBase):
         self.assertTrue(self.multiworld.has_beaten_game(state, self.player),
                         "victory with the 12 required golden warpship parts")
 
-    def test_planet2_middle_section_gating(self):
+    def test_planet2_middle_section_is_optional_bonus(self):
+        """The middle section opens on the special warp alone - no warp piece
+        is required - and never holds anything the route needs."""
         middle_locations = location_name_groups["Planet 2 Middle Section"]
         self.assertEqual(len(middle_locations), 5)
 
@@ -139,20 +130,36 @@ class TestSolarJetman(WorldTestBase):
         self.assertTrue(state.can_reach("Planet 2", "Region", self.player))
         self.assertFalse(state.can_reach("Planet 2 Middle Section", "Region", self.player))
 
-        # The pinned planet 1 warp piece opens the entrance only halfway: the
-        # special warp item itself has to be found first, too.
-        for name in location_name_groups["Planet 1"]:
-            location = self.multiworld.get_location(name, self.player)
-            if location.item and location.item.name == "Warp Piece":
-                state.collect(location.item, True, location)
-        self.assertFalse(state.can_reach("Planet 2 Middle Section", "Region", self.player))
-
         special = next(location for location in self.multiworld.get_locations(self.player)
                        if location.item and location.item.name == "Planet 2 Special Warp")
         state.collect(special.item, True, special)
         self.assertTrue(state.can_reach("Planet 2 Middle Section", "Region", self.player))
         for name in middle_locations:
             self.assertTrue(state.can_reach(name, "Location", self.player))
+
+        from Fill import distribute_items_restrictive
+        distribute_items_restrictive(self.multiworld)
+        required = {"Golden Warpship Part", "Fuel", "Planet 2 Special Warp"}
+        for name in middle_locations:
+            item = self.multiworld.get_location(name, self.player).item
+            self.assertNotIn(item.name, required, f"{name} holds required item {item.name}")
+
+
+class TestSolarJetmanProgressionLogic(WorldTestBase):
+    """Route anchors on: shield on planet 1, star chart + booster on planet 2."""
+    game = "Solar Jetman"
+    options = {"progression_logic": True}
+
+    def test_progression_logic_anchors(self):
+        planet1 = [self.multiworld.get_location(name, self.player).item
+                   for name in location_name_groups["Planet 1"]]
+        self.assertTrue(any(item and item.name == "Shield" for item in planet1),
+                        "planet 1 keeps a shield")
+        planet2 = [self.multiworld.get_location(name, self.player).item
+                   for name in location_name_groups["Planet 2"]]
+        names = [item.name for item in planet2 if item]
+        self.assertIn("Star Chart", names, "the star chart waits on planet 2's surface")
+        self.assertIn("Booster", names, "the booster waits on planet 2's surface")
 
 
 class TestSolarJetmanAllOptions(WorldTestBase):
@@ -166,6 +173,7 @@ class TestSolarJetmanAllOptions(WorldTestBase):
         "fuel_rando": True,
         "weapon_rando": True,
         "gravity_rando": True,
+        "progression_logic": True,
         "traps": 100,
     }
 

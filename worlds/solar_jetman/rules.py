@@ -22,12 +22,12 @@ def set_rules(world) -> None:
     # skipping whatever is left on the bypassed planets forever), and
     # "Return to the Planet 2 Surface" is a plain astro warp.
 
-    # Planet 2's middle section: the special warp opens it. A Warp Piece must
-    # be in inventory too: physically, it is what lets you ferry the golden
-    # warpship piece back out of that section.
+    # Planet 2's middle section: only the special warp opens it, and it is
+    # pure optional bonus content - the generator keeps every required item
+    # (the planet's part, its fuel cells, the special warp itself) on the
+    # planet's surface, so nothing inside is ever needed to finish the game.
     set_rule(multiworld.get_entrance("Take the Planet 2 Special Warp", player),
-             lambda state: state.has("Planet 2 Special Warp", player)
-                           and state.has("Warp Piece", player))
+             lambda state: state.has("Planet 2 Special Warp", player))
 
     # The Golden Warpship tows home only fully assembled: 12 pieces, one from
     # each regular planet. Since warps skip planets forever and Planet 13's

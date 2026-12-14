@@ -49,6 +49,16 @@ class GravityRando(Toggle):
     display_name = "Gravity Rando"
 
 
+class ProgressionLogic(Toggle):
+    """Keep the route-critical items where a careful route expects them: the
+    Shield on Planet 1, and the Star Chart and Booster on Planet 2's main
+    surface (never in its optional middle section).
+
+    Regardless of this setting, Planet 2's hidden middle section is always
+    optional: it never holds anything required to finish the game."""
+    display_name = "Progression Logic"
+
+
 class Traps(Range):
     """Percentage of the currency/score items replaced with Pod Crash traps.
 
@@ -68,4 +78,5 @@ class SolarJetmanOptions(PerGameCommonOptions):
     fuel_rando: FuelRando
     weapon_rando: WeaponRando
     gravity_rando: GravityRando
+    progression_logic: ProgressionLogic
     traps: Traps

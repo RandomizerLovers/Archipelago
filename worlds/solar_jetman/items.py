@@ -48,9 +48,10 @@ item_table: Dict[str, ItemData] = {
     "Golden Warpship Part": ItemData(0x12, ItemClassification.progression, 13),
     "Planet 2 Special Warp": ItemData(0x1A, ItemClassification.progression, 1),
 
-    # Progression (Warp Pieces also gate the planet 2 middle section, which
-    # can hold golden warpship parts, so they are progression-classified)
-    "Warp Piece": ItemData(0x11, ItemClassification.progression, 35),
+    # Useful (Warp Pieces make in-planet warping easier in-game, but no logic
+    # rule requires them: planet 2's middle section is optional and the
+    # planet-clearing rules never depend on them)
+    "Warp Piece": ItemData(0x11, ItemClassification.useful, 35),
 
     # Progression (the mothership fuel requirement is part of the planet
     # exit rules, so Fuel must be progression-classified; PLANET_FUEL_CELLS
@@ -59,6 +60,9 @@ item_table: Dict[str, ItemData] = {
     "Fuel Tank": ItemData(0x0B, ItemClassification.useful, 25),
     "Extra Life": ItemData(0x01, ItemClassification.useful, 26),
     "Radio": ItemData(0x0C, ItemClassification.useful, 22),
+    # Useful (each a vanilla unique; with the Progression Logic option these
+    # three are pre-placed as route anchors: Shield -> Planet 1, Star Chart
+    # and Booster -> Planet 2's main surface)
     "Star Chart": ItemData(0x06, ItemClassification.useful, 1),
     "Shield": ItemData(0x03, ItemClassification.useful, 1),
     "Booster": ItemData(0x04, ItemClassification.useful, 1),

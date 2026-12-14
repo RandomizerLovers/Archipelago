@@ -27,6 +27,9 @@ Optional extras, all off by default:
 * *Fuel Economy Rando*, *Weapon Cost Rando*: fuel consumption/refill amounts
   and weapon crystal prices are re-rolled.
 * *Palette Rando*: HUD and rocket colors are re-rolled.
+* *Progression Logic*: the Shield is always findable on Planet 1, and the
+  Star Chart and Booster on Planet 2's main surface — route anchors for the
+  tougher trips (planet 2's middle section in particular).
 * *Trap Percentage*: a share of the currency/score pickups become Pod Crash
   traps, which detonate your pod the moment you pick them up.
 * *Game Mode*: `normal`, `reckless` (the final level's instant-death walls are
@@ -53,8 +56,9 @@ planet forever. Because the Planet 8 route bypasses planets 9-11, the only way
 to collect all 12 ship pieces is the complete 1 → 12 run.
 
 The generator keeps this solvable: every planet physically keeps its own
-warpship piece and its vanilla fuel cells, and Planet 2's Special Warp (which
-opens its hidden middle section) never sits behind the section it opens.
+warpship piece and its vanilla fuel cells, and Planet 2's hidden middle
+section (opened by its *Special Warp*) is always optional bonus loot — it
+never holds anything you need to clear the planet or finish the game.
 
 ## What is a "check" in Solar Jetman?
 
