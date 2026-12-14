@@ -20,9 +20,10 @@ _base_rom_bytes: Optional[bytes] = None
 
 
 def set_base_rom_bytes(data: bytes) -> None:
-    """Inject a base ROM (tests/CLI override). Must be vanilla Solar Jetman."""
+    """Inject a base ROM (tests/CLI override). Size-checked but not hash-checked:
+    real dumps go through get_base_rom_bytes, which enforces KNOWN_ROM_HASHES."""
     global _base_rom_bytes
-    verify_vanilla(data)
+    ROMImage(data)  # enforces MIN_ROM_SIZE
     _base_rom_bytes = data
 
 

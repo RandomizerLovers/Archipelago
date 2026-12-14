@@ -42,7 +42,7 @@ item_table: Dict[str, ItemData] = {
     "Fuel": ItemData(0x0A, ItemClassification.useful, 50),
     "Fuel Tank": ItemData(0x0B, ItemClassification.useful, 25),
     "Extra Life": ItemData(0x01, ItemClassification.useful, 26),
-    "Radio": ItemData(0x0C, ItemClassification.useful, 21),
+    "Radio": ItemData(0x0C, ItemClassification.useful, 22),
     "Star Chart": ItemData(0x06, ItemClassification.useful, 1),
     "Shield": ItemData(0x03, ItemClassification.useful, 1),
     "Booster": ItemData(0x04, ItemClassification.useful, 1),
@@ -50,7 +50,7 @@ item_table: Dict[str, ItemData] = {
     # Filler (currency and score)
     "Crystal": ItemData(0x0F, ItemClassification.filler, 13),
     "Large Crystal": ItemData(0x10, ItemClassification.filler, 36),
-    "Points": ItemData(0x05, ItemClassification.filler, 3),
+    "Points": ItemData(0x05, ItemClassification.filler, 2),
     "Bonus Points": ItemData(0x09, ItemClassification.filler, 29),
     "Minigame Cartridge": ItemData(0x1B, ItemClassification.filler, 4),
 
