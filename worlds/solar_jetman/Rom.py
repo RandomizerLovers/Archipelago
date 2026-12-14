@@ -38,7 +38,7 @@ def get_base_rom_bytes(rom_path: str) -> bytes:
         verify_vanilla(data)
         if data[:4] != b"NES\x1a":
             raise ROMNotSuitable(f"{rom_path} is not a .nes file")
-        if md5(data) not in _known_hashes():
+        if md5(data) not in _known_hashes().values():
             logger.warning("Solar Jetman base ROM has an unknown md5 (%s); "
                            "register it in rando/constants.py KNOWN_ROM_HASHES",
                            md5(data))
