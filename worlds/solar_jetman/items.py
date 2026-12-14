@@ -98,5 +98,11 @@ item_name_groups: Dict[str, set] = {
 
 
 def get_game_value(item: Item) -> int:
-    """In-game item value for any item, foreign ones included."""
-    return getattr(item, "game_value", None) or FUEL
+    """In-game item value for any item, foreign ones included.
+
+    An explicit ``None`` check (not ``or``) so a legitimate game_value of 0
+    is preserved; only Archipelago-native (foreign) items, which carry no
+    game_value, fall back to FUEL.
+    """
+    value = getattr(item, "game_value", None)
+    return FUEL if value is None else value
