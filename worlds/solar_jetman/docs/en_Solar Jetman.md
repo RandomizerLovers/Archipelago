@@ -35,9 +35,26 @@ Optional extras, all off by default:
 
 ## What is the goal?
 
-Collect all 13 Golden Warpship Parts, then tow the assembled Golden Warpship
-from the Mothership home to Earth through the final level. Reaching Earth is
-the win condition.
+Assemble the Golden Warpship and tow it home to Earth through the final level.
+The ship needs its **12 regular pieces** — one is hidden on each of the twelve
+regular planets; the secret Planet 13 holds a 13th piece as bonus loot.
+Reaching Earth is the win condition.
+
+## How does progression work?
+
+The star map only moves forward. To leave a planet you clear it: deliver its
+Golden Warpship Piece to the Mothership after refueling the Mothership with
+enough fuel cells found on that planet. Clearing a planet auto-launches you at
+the *next planet in numerical order*, and whatever you left behind is gone for
+the rest of the run. A few one-way wormholes skip ahead (Planet 1 to 7;
+Planet 3 to 5, 6 or 7; Planet 6 to 9 or 10; Planet 8 to the secret Planet 13,
+which hands you to Planet 12 when cleared) — free to dive into, but skipping a
+planet forever. Because the Planet 8 route bypasses planets 9-11, the only way
+to collect all 12 ship pieces is the complete 1 → 12 run.
+
+The generator keeps this solvable: every planet physically keeps its own
+warpship piece and its vanilla fuel cells, and Planet 2's Special Warp (which
+opens its hidden middle section) never sits behind the section it opens.
 
 ## What is a "check" in Solar Jetman?
 
@@ -47,7 +64,8 @@ find the *Planet 2 Special Warp*) forms its own group of five checks.
 
 ## What "items" can you find in Solar Jetman?
 
-* Golden Warpship Part (13 of them — the goal items)
+* Golden Warpship Part (one per planet — the 12 regular planets' pieces are
+  the goal items, Planet 13's is bonus)
 * Planet 2 Special Warp (opens Planet 2's middle section)
 * Warp Piece (lets you ferry golden parts back to the Mothership)
 * Fuel, Fuel Tank, Extra Life, Radio, Star Chart, Shield, Booster

@@ -2,9 +2,20 @@ from typing import Dict
 
 from BaseClasses import Item, ItemClassification
 
+from .rando.items import VANILLA_PLANET_ITEMS, ItemValue
+
 BASE_ITEM_ID = 220_000_000
 
 FUEL = 0x0A  # in-game fallback value for Archipelago-native (foreign) items
+
+# Vanilla fuel cell count per planet: the most that planet's mothership can
+# ever require, since vanilla is clearable with exactly its own cells. The
+# generator pre-places this many Fuel items back onto each planet so every
+# planet stays clearable after the global shuffle.
+PLANET_FUEL_CELLS: Dict[int, int] = {
+    int(planet): sum(1 for value in values if value == ItemValue.FUEL)
+    for planet, values in VANILLA_PLANET_ITEMS.items()
+}
 
 
 class SolarJetmanItem(Item):
@@ -30,7 +41,10 @@ class ItemData:
 # Counts sum to 259, exactly matching the number of item slots (locations),
 # so a solo/preset game only ever contains physically representable items.
 item_table: Dict[str, ItemData] = {
-    # Progression
+    # Progression. One part is pre-placed back onto each planet: the game
+    # checks for a delivered part to clear a planet, and a shuffled-off-world
+    # part would make that planet's exit unpassable. The warpship needs the
+    # 12 regular planets' parts; Planet 13's is bonus.
     "Golden Warpship Part": ItemData(0x12, ItemClassification.progression, 13),
     "Planet 2 Special Warp": ItemData(0x1A, ItemClassification.progression, 1),
 
@@ -38,8 +52,10 @@ item_table: Dict[str, ItemData] = {
     # can hold golden warpship parts, so they are progression-classified)
     "Warp Piece": ItemData(0x11, ItemClassification.progression, 35),
 
-    # Useful (affect the planet run)
-    "Fuel": ItemData(0x0A, ItemClassification.useful, 50),
+    # Progression (the mothership fuel requirement is part of the planet
+    # exit rules, so Fuel must be progression-classified; PLANET_FUEL_CELLS
+    # of these are pre-placed on each planet to keep it clearable there)
+    "Fuel": ItemData(0x0A, ItemClassification.progression, 50),
     "Fuel Tank": ItemData(0x0B, ItemClassification.useful, 25),
     "Extra Life": ItemData(0x01, ItemClassification.useful, 26),
     "Radio": ItemData(0x0C, ItemClassification.useful, 22),

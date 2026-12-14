@@ -10,7 +10,7 @@ from BaseClasses import CollectionState
 from test.bases import WorldTestBase
 
 from worlds.solar_jetman import Rom
-from worlds.solar_jetman.items import get_game_value
+from worlds.solar_jetman.items import get_game_value, PLANET_FUEL_CELLS
 from worlds.solar_jetman.locations import location_name_groups, SolarJetmanLocation
 from worlds.solar_jetman.rando import constants as rando_constants
 from worlds.solar_jetman.rando.items import ItemValue, PLANET_OFFSETS, VANILLA_PLANET_ITEMS
@@ -32,35 +32,127 @@ class TestSolarJetman(WorldTestBase):
     game = "Solar Jetman"
 
     def test_item_pool_matches_location_count(self):
-        fillable_locations = [location for location in self.multiworld.get_locations(self.player)
-                              if location.address is not None]
-        self.assertEqual(len(self.multiworld.itempool), len(fillable_locations),
-                         "every item slot needs exactly one item")
+        unfilled = [location for location in self.multiworld.get_locations(self.player)
+                    if location.address is not None and location.item is None]
+        self.assertEqual(len(self.multiworld.itempool), len(unfilled),
+                         "every still-empty item slot needs exactly one pool item")
 
-    def test_completion_needs_all_warpship_parts(self):
+    def test_planet_clearing_guarantees(self):
+        """The one-way route only works if each planet keeps what it needs."""
+        for planet in range(1, 14):
+            names = list(location_name_groups[f"Planet {planet}"])
+            if planet == 2:
+                names += location_name_groups["Planet 2 Middle Section"]
+            items = [self.multiworld.get_location(name, self.player).item for name in names]
+            parts = sum(1 for item in items if item and item.name == "Golden Warpship Part")
+            cells = sum(1 for item in items if item and item.name == "Fuel")
+            self.assertEqual(parts, 1, f"planet {planet} must keep its warpship part")
+            self.assertGreaterEqual(cells, PLANET_FUEL_CELLS[planet],
+                                    f"planet {planet} must keep {PLANET_FUEL_CELLS[planet]} fuel cells")
+
+        special = next(location for location in self.multiworld.get_locations(self.player)
+                       if location.item and location.item.name == "Planet 2 Special Warp")
+        self.assertNotIn(special.name, location_name_groups["Planet 2 Middle Section"],
+                         "the special warp cannot sit behind the section it opens")
+        self.assertTrue(special.name.startswith(("Planet 1 Item", "Planet 2 Item")))
+
+        warp_pieces = [self.multiworld.get_location(name, self.player).item
+                       for name in location_name_groups["Planet 2 Middle Section"]]
+        self.assertTrue(any(item and item.name == "Warp Piece" for item in warp_pieces),
+                        "the middle section needs its own warp piece to ferry loot out")
+        first_planet_items = [self.multiworld.get_location(name, self.player).item
+                              for name in location_name_groups["Planet 1"]]
+        self.assertTrue(any(item and item.name == "Warp Piece" for item in first_planet_items),
+                        "the middle section entrance wants a warp piece by planet 2")
+
+    def collect_planet_clear(self, state: CollectionState, planet: int,
+                             part: bool = True, fuel: bool = True) -> None:
+        """Collect the part and/or fuel cells that generate_basic pins to
+        `planet`, so the state can clear it and reach the next planet."""
+        names = list(location_name_groups[f"Planet {planet}"])
+        if planet == 2:
+            names += location_name_groups["Planet 2 Middle Section"]
+        parts = cells = 0
+        for name in names:
+            location = self.multiworld.get_location(name, self.player)
+            if location.item is None:
+                continue
+            if part and location.item.name == "Golden Warpship Part" and parts < 1:
+                state.collect(location.item, True, location)
+                parts += 1
+            elif fuel and location.item.name == "Fuel" and cells < PLANET_FUEL_CELLS[planet]:
+                state.collect(location.item, True, location)
+                cells += 1
+
+    def test_planet_chain_is_gated_by_part_and_fuel(self):
+        state = CollectionState(self.multiworld)
+        # The run starts at planet 1, and nothing past it is open yet.
+        self.assertTrue(state.can_reach("Planet 1", "Region", self.player))
+        self.assertFalse(state.can_reach("Planet 2", "Region", self.player))
+
+        # Planet 1's pinned part alone is not enough...
+        self.collect_planet_clear(state, 1, fuel=False)
+        self.assertFalse(state.can_reach("Planet 2", "Region", self.player))
+
+        # ...the mothership also needs this planet's fuel cells.
+        self.collect_planet_clear(state, 1, part=False)
+        self.assertTrue(state.can_reach("Planet 2", "Region", self.player))
+        self.assertFalse(state.can_reach("Planet 3", "Region", self.player))
+
+    def test_wormholes_are_free_but_forward_only(self):
+        state = CollectionState(self.multiworld)
+        # The planet 1 wormhole to planet 7 needs nothing...
+        self.assertTrue(state.can_reach("Planet 7", "Region", self.player))
+        # ...but there is no warp that skips the other direction, and every
+        # other planet sits behind a planet-clearing edge.
+        self.assertFalse(state.can_reach("Planet 13", "Region", self.player))
+        self.assertFalse(state.can_reach("Planet 9", "Region", self.player))
+
+    def test_completion_needs_the_assembled_ship(self):
         from Fill import distribute_items_restrictive
         distribute_items_restrictive(self.multiworld)
 
-        skipped_part = next(location for location in self.multiworld.get_locations(self.player)
-                            if location.item and location.item.name == "Golden Warpship Part")
-        # Sweep collects items by logic sphere; the win event needs 13 parts,
-        # so with one part unclaimed the event location stays locked.
+        part_locations = [location for location in self.multiworld.get_locations(self.player)
+                          if location.item and location.item.name == "Golden Warpship Part"]
+        self.assertEqual(len(part_locations), 13, "one part per planet, 13th on secret planet 13")
+
+        # The ship needs the 12 regular planets' parts: with two parts left
+        # unclaimed the finale is locked, taking one of them tips it open.
+        skipped = part_locations[-2:]
         locations = [location for location in self.multiworld.get_locations(self.player)
-                     if location is not skipped_part]
+                     if location not in skipped]
         state = CollectionState(self.multiworld)
         state.sweep_for_advancements(locations)
         self.assertFalse(self.multiworld.has_beaten_game(state, self.player),
-                         "victory without all 13 golden warpship parts")
-        state.collect(skipped_part.item, True, skipped_part)
+                         "victory with only 11 golden warpship parts")
+        state.collect(skipped[0].item, True, skipped[0])
         state.sweep_for_advancements(locations)  # the tow-the-warpship event unlocks
         self.assertTrue(self.multiworld.has_beaten_game(state, self.player),
-                        "victory with all 13 golden warpship parts")
+                        "victory with the 12 required golden warpship parts")
 
     def test_planet2_middle_section_gating(self):
         middle_locations = location_name_groups["Planet 2 Middle Section"]
         self.assertEqual(len(middle_locations), 5)
-        self.assertAccessDependency(list(middle_locations),
-                                    [["Planet 2 Special Warp", "Warp Piece"]])
+
+        state = CollectionState(self.multiworld)
+        self.collect_planet_clear(state, 1)  # open the way to planet 2
+        self.assertTrue(state.can_reach("Planet 2", "Region", self.player))
+        self.assertFalse(state.can_reach("Planet 2 Middle Section", "Region", self.player))
+
+        # The pinned planet 1 warp piece opens the entrance only halfway: the
+        # special warp item itself has to be found first, too.
+        for name in location_name_groups["Planet 1"]:
+            location = self.multiworld.get_location(name, self.player)
+            if location.item and location.item.name == "Warp Piece":
+                state.collect(location.item, True, location)
+        self.assertFalse(state.can_reach("Planet 2 Middle Section", "Region", self.player))
+
+        special = next(location for location in self.multiworld.get_locations(self.player)
+                       if location.item and location.item.name == "Planet 2 Special Warp")
+        state.collect(special.item, True, special)
+        self.assertTrue(state.can_reach("Planet 2 Middle Section", "Region", self.player))
+        for name in middle_locations:
+            self.assertTrue(state.can_reach(name, "Location", self.player))
 
 
 class TestSolarJetmanAllOptions(WorldTestBase):
